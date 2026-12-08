@@ -1,0 +1,44 @@
+
+name: Daily Activity Log
+
+on:
+  schedule:
+    # 10 PM Philippine time (UTC+8)
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-activity-log
+  cancel-in-progress: false
+
+jobs:
+  update-activity-log:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update daily activity log
+        shell: bash
+        run: |
+          mkdir -p .github/activity-log
+          DATE="$(TZ=Asia/Manila date +%F)"
+          printf 'Automated repository activity log: %s (Asia/Manila)\n' "$DATE" > ".github/activity-log/$DATE.txt"
+
+      - name: Commit and push
+        shell: bash
+        run: |
+          git config user.name "Clark Bucog"
+          git config user.email "clarkbucog@gmail.com"
+          git add .github/activity-log/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: daily activity log ($(TZ=Asia/Manila date +%F))"
+          git push origin HEAD:main
