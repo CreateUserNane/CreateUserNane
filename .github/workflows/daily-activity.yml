@@ -3,8 +3,8 @@ name: Daily Activity Log
 
 on:
   schedule:
-    # 9:13 AM Philippine time (UTC+8)
-    - cron: "13 1 * * *"
+    # 7:00 AM Philippine time (UTC+8)
+    - cron: "0 23 * * *"
   workflow_dispatch:
 
 permissions:
